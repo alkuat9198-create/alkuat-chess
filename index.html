@@ -1,0 +1,66 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ALKUAT CHESS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<style>
+body{background:#101827;color:white;font-family:Arial;text-align:center;margin:15px}
+h1{color:#8daaff}
+#board{display:grid;grid-template-columns:repeat(8,1fr);max-width:500px;margin:auto;border:5px solid #35435d}
+.sq{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(25px,8vw,52px);border:0;padding:0}
+.light{background:#f0d9b5}.dark{background:#b58863}
+.white{color:white;text-shadow:1px 1px 2px black}
+.black{color:#171717}
+.selected{outline:4px solid yellow;outline-offset:-4px}
+button.action{padding:13px;margin:12px 5px;background:#354d78;color:white;border:0;border-radius:10px;font-size:16px}
+#status{padding:15px;background:#25334b;margin:15px;border-radius:10px}
+</style>
+</head>
+<body>
+<h1>♟ ALKUAT CHESS</h1>
+<p>Быстрые шахматы для друзей</p>
+<div class="player">♚ ЧЁРНЫЕ — Игрок 2</div>
+<div id="board"></div>
+<div class="player">♔ БЕЛЫЕ — Игрок 1</div>
+<div id="status">Ход белых</div>
+<button class="action" onclick="undo()">↶ Назад</button>
+<button class="action" onclick="restart()">⟳ Новая игра</button>
+<script>
+const game=new Chess();
+const board=document.getElementById('board');
+const status=document.getElementById('status');
+let selected=null;
+const pieces={wp:'♙',wn:'♘',wb:'♗',wr:'♖',wq:'♕',wk:'♔',bp:'♟',bn:'♞',bb:'♝',br:'♜',bq:'♛',bk:'♚'};
+function draw(){
+ board.innerHTML='';
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+ let sq='abcdefgh'[c]+(8-r),p=game.get(sq);
+ let b=document.createElement('button');
+ b.className='sq '+((r+c)%2?'dark':'light');
+ if(selected===sq)b.classList.add('selected');
+ if(p){let s=document.createElement('span');s.textContent=pieces[p.color+p.type];s.className=p.color==='w'?'white':'black';b.appendChild(s)}
+ b.onclick=()=>move(sq);
+ board.appendChild(b);
+ }
+ let t=game.turn()==='w'?'Белых':'Чёрных';
+ status.textContent=game.isCheckmate()?'МАТ! Победа '+(game.turn()==='w'?'чёрных':'белых'):game.isDraw()?'Ничья!':'Ход '+t+(game.isCheck()?' — ШАХ!':'');
+}
+function move(sq){
+ if(game.game_over())return;
+ if(selected){
+ let m=game.move({from:selected,to:sq,promotion:'q'});
+ if(m){selected=null;draw();return}
+ }
+ let p=game.get(sq);
+ selected=p&&p.color===game.turn()?sq:null;
+ draw();
+}
+function undo(){game.undo();selected=null;draw()}
+function restart(){game.reset();selected=null;draw()}
+draw();
+</script>
+</body>
+</html>
